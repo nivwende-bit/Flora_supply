@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8aac9b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="פלורה">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>פלורה – ניהול סבונים</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7f3;--card:#fff;--ink:#4a4150;--mute:#8d8394;--line:#eee5e8;--rose:#f6dcdf;--sage:#dcebdf;--lav:#e7dff3;--but:#f8efcf;--sky:#dbeaf3;--acc:#b9788a;--accink:#fff;--bad:#c0626b;--good:#5f9a73;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241f27;--card:#2f2933;--ink:#f0e8f1;--mute:#a99fb0;--line:#443c49;--rose:#4a3439;--sage:#2f4336;--lav:#3b3350;--but:#4a4328;--sky:#2c4350;--acc:#d9a0b1;--accink:#2a2230;--bad:#e08a92;--good:#8cc9a0}}
+:root[data-theme="dark"]{--bg:#241f27;--card:#2f2933;--ink:#f0e8f1;--mute:#a99fb0;--line:#443c49;--rose:#4a3439;--sage:#2f4336;--lav:#3b3350;--but:#4a4328;--sky:#2c4350;--acc:#d9a0b1;--accink:#2a2230;--bad:#e08a92;--good:#8cc9a0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,system-ui,Arial,sans-serif;line-height:1.5}
+header{padding:22px 20px 8px;max-width:980px;margin:auto}
+.logo{font-family:'Frank Ruhl Libre',Georgia,serif;font-size:2.2rem;font-weight:700;margin:0;letter-spacing:.02em}
+.logo{display:flex;align-items:center;gap:12px}.logo img{border-radius:50%}
+.logo small{font-family:Heebo,sans-serif;font-size:.9rem;color:var(--mute);font-weight:400;margin-right:10px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 20px;max-width:980px;margin:auto}
+nav button{border:0;background:var(--card);color:var(--ink);padding:9px 18px;border-radius:99px;font:inherit;cursor:pointer;white-space:nowrap;border:1px solid var(--line)}
+nav button.on{background:var(--rose);border-color:transparent;font-weight:700}
+main{max-width:980px;margin:auto;padding:8px 20px 60px}
+h2{font-family:'Frank Ruhl Libre',serif;font-size:1.5rem;margin:18px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.st{border-radius:18px;padding:16px}
+.st b{display:block;font-size:1.5rem;font-family:'Frank Ruhl Libre',serif}
+.st span{color:var(--mute);font-size:.85rem}
+.c1{background:var(--rose)}.c2{background:var(--sage)}.c3{background:var(--lav)}.c4{background:var(--but)}.c5{background:var(--sky)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.b{border:0;background:var(--acc);color:var(--accink);padding:9px 18px;border-radius:12px;font:inherit;cursor:pointer;font-weight:500}
+.b.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.b.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.b.sm{padding:4px 12px;font-size:.85rem}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:500;font-size:.82rem}
+tr.k{cursor:pointer}tr.k:hover{background:var(--bg)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;background:var(--lav)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+.pj{display:flex;justify-content:space-between;gap:10px;cursor:pointer;align-items:center}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:22px;width:min(420px,92vw);box-shadow:0 10px 40px rgba(60,40,70,.25)}
+dialog::backdrop{background:rgba(60,40,70,.35)}
+dialog h3{margin:0 0 12px;font-family:'Frank Ruhl Libre',serif;font-size:1.3rem}
+label{display:block;margin:10px 0;font-size:.88rem;color:var(--mute)}
+input,select{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=checkbox]{width:auto;display:inline-block;margin:0 8px}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hint{color:var(--mute);font-size:.85rem}
+footer{max-width:980px;margin:auto;padding:0 20px 40px;display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><h1 class="logo"><img src="logo.png" alt="" width="56" height="56">פלורה<small>סבונים טבעיים · ניהול ותמחור</small></h1></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer><button class="b ghost sm" onclick="exp()">גיבוי נתונים</button><label class="b ghost sm" style="margin:0;color:var(--ink)">שחזור מגיבוי<input type="file" accept=".json" onchange="imp(this)" hidden></label><span class="hint">הנתונים נשמרים בדפדפן הזה. מומלץ לגבות מדי פעם.</span></footer>
+<dialog id="dlg"></dialog>
+<script>
+const K='flora-v1';let S={materials:[],projects:[],sales:[],expenses:[]},tab='home',cur=null;
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r));tab=localStorage.getItem(K+'t')||'home'}catch(x){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'t',tab)}catch(x){}};
+const $=i=>document.getElementById(i),uid=()=>Math.random().toString(36).slice(2,9),n=v=>parseFloat(v)||0;
+const m=v=>'₪'+(Math.round(v*100)/100).toLocaleString('he-IL');
+const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const mat=id=>S.materials.find(x=>x.id==id),ucost=x=>x.qty?x.price/x.qty:0;
+const cls=v=>v<0?'neg':'pos';
+const UN=['גרם','ק״ג','מ״ל','ליטר','יחידות'],CAT=['חומרי גלם','אריזה','שיווק','ציוד','אחר'];
+const opt=a=>a.map(x=>[x,x]);
+const cnt=p=>(p.pieces||[]).reduce((a,q)=>a+n(q.count),0);
+function pc(p){let b=0,r=0;(p.items||[]).forEach(i=>{const x=mat(i.mid);if(!x)return;const c=n(i.amount)*ucost(x);i.per?r+=c:b+=c});const k=cnt(p);return{batch:b,per:r,k,cpg:n(p.weight)?b/n(p.weight):0,total:b+r*k}}
+const pieceCost=(p,q)=>n(q.weight)*pc(p).cpg+pc(p).per;
+const used=id=>{let t=0;S.projects.forEach(p=>(p.items||[]).forEach(i=>{if(i.mid==id)t+=n(i.amount)*(i.per?cnt(p):1)}));return t};
+const sold=(pid,qid)=>S.sales.filter(s=>s.pid==pid&&s.qid==qid).reduce((a,s)=>a+n(s.qty),0);
+function stats(){let rev=0,cogs=0;S.sales.forEach(s=>{rev+=n(s.qty)*n(s.price);const p=S.projects.find(x=>x.id==s.pid),q=p&&(p.pieces||[]).find(x=>x.id==s.qid);if(q)cogs+=pieceCost(p,q)*n(s.qty)});
+const buy=S.materials.reduce((a,x)=>a+n(x.price),0),ex=S.expenses.filter(x=>x.type=='out').reduce((a,x)=>a+n(x.amount),0),inc=S.expenses.filter(x=>x.type=='in').reduce((a,x)=>a+n(x.amount),0);
+return{rev,cogs,buy,ex,inc,profit:rev-cogs-ex+inc,cash:rev+inc-buy-ex}}
+function form(t,f,v,ok,del){const d=$('dlg');v=v||{};
+d.innerHTML=`<form id="fm"><h3>${t}</h3>`+f.map(x=>`<label>${x.l}${x.t=='select'?`<select name="${x.k}">${x.o.map(o=>`<option value="${e(o[0])}" ${o[0]==v[x.k]?'selected':''}>${e(o[1])}</option>`).join('')}</select>`:x.t=='check'?`<input type="checkbox" name="${x.k}" ${v[x.k]?'checked':''}>`:`<input name="${x.k}" type="${x.t||'text'}" step="any" value="${e(v[x.k]??x.d??'')}" ${x.o===0?'':'required'}>`}</label>`).join('')+`<div class="row"><button class="b">שמירה</button><button type="button" class="b ghost" onclick="dlg.close()">ביטול</button>${del?'<button type="button" class="b danger" id="dl">מחיקה</button>':''}</div></form>`;
+d.showModal();const fm=$('fm');
+fm.onsubmit=ev=>{ev.preventDefault();const o={};f.forEach(x=>{const el=fm.elements[x.k];o[x.k]=x.t=='check'?el.checked:x.t=='number'?n(el.value):el.value});d.close();ok(o);save();render()};
+if(del)$('dl').onclick=()=>{if(confirm('למחוק?')){d.close();del();save();render()}}}
+const upd=(arr,o,id)=>{const i=arr.findIndex(x=>x.id==id);i<0?arr.push(Object.assign({id:uid()},o)):Object.assign(arr[i],o)};
+const rm=(arr,id)=>{const i=arr.findIndex(x=>x.id==id);if(i>=0)arr.splice(i,1)};
+
+/* materials */
+function matForm(id){const v=id?mat(id):{date:today(),unit:'גרם',cat:CAT[0]};
+form(id?'עריכת מוצר':'מוצר חדש',[{k:'name',l:'שם המוצר (למשל שמן זית, קופסה)'},{k:'cat',l:'קטגוריה',t:'select',o:opt(CAT)},{k:'qty',l:'כמות שנרכשה',t:'number'},{k:'unit',l:'יחידת מידה',t:'select',o:opt(UN)},{k:'price',l:'מחיר לכל הכמות (₪)',t:'number'},{k:'date',l:'תאריך רכישה',t:'date'}],v,o=>upd(S.materials,o,id),id&&(()=>rm(S.materials,id)))}
+function vMat(){const tot=S.materials.reduce((a,x)=>a+n(x.price),0);
+return `<div class="bar"><h2>מוצרים וחומרים</h2><button class="b" onclick="matForm()">+ מוצר חדש</button></div>
+<div class="card tw">${S.materials.length?`<table><tr><th>שם</th><th>קטגוריה</th><th>נרכש</th><th>מחיר</th><th>עלות ליחידה</th><th>נשאר במלאי</th></tr>`+S.materials.map(x=>{const r=n(x.qty)-used(x.id);return `<tr class="k" onclick="matForm('${x.id}')"><td>${e(x.name)}</td><td><span class="pill">${e(x.cat)}</span></td><td>${n(x.qty)} ${x.unit}</td><td>${m(x.price)}</td><td>${m(ucost(x))} ל${x.unit}</td><td class="${r<=n(x.qty)*.15?'neg':''}">${Math.round(r*100)/100} ${x.unit}</td></tr>`}).join('')+`</table>`:`<div class="empty">עוד אין מוצרים. הוסיפי שמנים, תבניות, אריזות ותוויות עם הכמות והמחיר ששילמת.</div>`}</div>
+<p class="hint">סה״כ הוצאות על מוצרים: <b>${m(tot)}</b> · המלאי יורד אוטומטית לפי השימוש בסבונים. אדום = פחות מ־15% נשאר.</p>`}
+
+/* projects */
+function projForm(id){const v=id?S.projects.find(x=>x.id==id):{date:today(),margin:100};
+form(id?'פרטי הסבון':'סבון חדש',[{k:'name',l:'שם הסבון / האצווה'},{k:'weight',l:'משקל כולל של הסבון (גרם)',t:'number'},{k:'margin',l:'רווח רצוי מעל העלות (%)',t:'number'},{k:'date',l:'תאריך הכנה',t:'date'}],v,o=>{if(id)upd(S.projects,o,id);else{const i=uid();S.projects.push(Object.assign({id:i,items:[],pieces:[]},o));cur=i}},id&&(()=>{rm(S.projects,id);cur=null}))}
+function itemForm(pid,iid){const p=S.projects.find(x=>x.id==pid),v=iid?p.items.find(x=>x.id==iid):{};
+if(!S.materials.length)return alert('קודם יש להוסיף מוצרים בלשונית "מוצרים"');
+form('חומר בסבון',[{k:'mid',l:'חומר / מוצר',t:'select',o:S.materials.map(x=>[x.id,`${x.name} (${x.unit})`])},{k:'amount',l:'כמות שנדרשה (באותה יחידת מידה של המוצר)',t:'number'},{k:'per',l:'כמות זו לכל חתיכה (למשל אריזה)',t:'check',o:0}],v,o=>upd(p.items,o,iid),iid&&(()=>rm(p.items,iid)))}
+function pieceForm(pid,qid){const p=S.projects.find(x=>x.id==pid),v=qid?p.pieces.find(x=>x.id==qid):{};
+form('חתיכת סבון למכירה',[{k:'name',l:'שם (למשל חתיכה קטנה)'},{k:'weight',l:'משקל החתיכה (גרם)',t:'number'},{k:'count',l:'כמה חתיכות יצאו',t:'number'},{k:'price',l:'מחיר מכירה (₪)',t:'number'}],v,o=>upd(p.pieces,o,qid),qid&&(()=>rm(p.pieces,qid)))}
+function vProj(){if(cur){const p=S.projects.find(x=>x.id==cur);if(p)return vDet(p);cur=null}
+return `<div class="bar"><h2>הסבונים שלי</h2><button class="b" onclick="projForm()">+ סבון חדש</button></div>`+(S.projects.length?S.projects.map(p=>{const c=pc(p);return `<div class="card pj" onclick="cur='${p.id}';render()"><div><b>${e(p.name)}</b><div class="hint">${p.date||''} · ${n(p.weight)} גרם · ${c.k} חתיכות</div></div><div><b>${m(c.total)}</b><div class="hint">עלות כוללת</div></div></div>`}).join(''):`<div class="card empty">הוסיפי כל סבון שאת מכינה, הזיני את החומרים והכמויות, ותקבלי מחיר לכל חתיכה.</div>`)}
+function vDet(p){const c=pc(p),mg=1+n(p.margin)/100;
+return `<div class="bar"><h2>${e(p.name)}</h2><div><button class="b ghost sm" onclick="cur=null;render()">חזרה</button> <button class="b ghost sm" onclick="projForm('${p.id}')">עריכה</button></div></div>
+<div class="grid"><div class="st c1"><b>${m(c.total)}</b><span>עלות כוללת</span></div><div class="st c2"><b>${m(c.cpg)}</b><span>עלות לגרם סבון</span></div><div class="st c3"><b>${n(p.weight)} ג׳</b><span>משקל כולל</span></div><div class="st c4"><b>${n(p.margin)}%</b><span>רווח רצוי</span></div></div>
+<div class="bar"><h2>חומרים שהשתמשתי בהם</h2><button class="b sm" onclick="itemForm('${p.id}')">+ חומר</button></div>
+<div class="card tw">${(p.items||[]).length?`<table><tr><th>חומר</th><th>כמות</th><th>סוג</th><th>עלות</th></tr>`+p.items.map(i=>{const x=mat(i.mid);return x?`<tr class="k" onclick="itemForm('${p.id}','${i.id}')"><td>${e(x.name)}</td><td>${n(i.amount)} ${x.unit}</td><td>${i.per?'לכל חתיכה':'לכל האצווה'}</td><td>${m(n(i.amount)*ucost(x)*(i.per?c.k:1))}</td></tr>`:''}).join('')+`</table>`:`<div class="empty">הוסיפי את החומרים והכמויות שנדרשו להכנת הסבון.</div>`}</div>
+<div class="bar"><h2>חתיכות למכירה</h2><button class="b sm" onclick="pieceForm('${p.id}')">+ חתיכה</button></div>
+<div class="card tw">${(p.pieces||[]).length?`<table><tr><th>חתיכה</th><th>משקל</th><th>עלות</th><th>מחיר מומלץ</th><th>מחיר מכירה</th><th>רווח לחתיכה</th><th>נשארו</th></tr>`+p.pieces.map(q=>{const k=pieceCost(p,q),pr=n(q.price);return `<tr class="k" onclick="pieceForm('${p.id}','${q.id}')"><td>${e(q.name)}</td><td>${n(q.weight)} ג׳</td><td>${m(k)}</td><td>${m(k*mg)}</td><td>${m(pr)}</td><td class="${cls(pr-k)}">${m(pr-k)}</td><td>${n(q.count)-sold(p.id,q.id)} מתוך ${n(q.count)}</td></tr>`}).join('')+`</table>`:`<div class="empty">הוסיפי את הגדלים שאת מוכרת, ותראי מחיר מומלץ לכל אחד.</div>`}</div>
+<p class="hint">העלות לחתיכה = משקל החתיכה × עלות לגרם + חומרים שהוגדרו "לכל חתיכה".</p>`}
+
+/* sales */
+function saleForm(id){const ps=[];S.projects.forEach(p=>(p.pieces||[]).forEach(q=>ps.push([p.id+'|'+q.id,`${p.name} – ${q.name}`])));
+if(!ps.length)return alert('קודם יש להוסיף חתיכות בסבון');
+const s=id?S.sales.find(x=>x.id==id):{date:today(),qty:1},v=Object.assign({},s,{k:s.pid?s.pid+'|'+s.qid:ps[0][0]});
+if(!id){const q=ps[0][0].split('|');const P=S.projects.find(x=>x.id==q[0]);v.price=n(P.pieces.find(x=>x.id==q[1]).price)}
+form(id?'עריכת מכירה':'מכירה חדשה',[{k:'k',l:'מוצר שנמכר',t:'select',o:ps},{k:'qty',l:'כמות',t:'number'},{k:'price',l:'מחיר ליחידה (₪)',t:'number'},{k:'date',l:'תאריך',t:'date'}],v,o=>{const q=o.k.split('|');delete o.k;o.pid=q[0];o.qid=q[1];upd(S.sales,o,id)},id&&(()=>rm(S.sales,id)))}
+function vSales(){const st=stats();
+return `<div class="bar"><h2>מכירות</h2><button class="b" onclick="saleForm()">+ מכירה חדשה</button></div>
+<div class="grid"><div class="st c2"><b>${m(st.rev)}</b><span>סה״כ הכנסות ממכירות</span></div><div class="st c4"><b>${m(st.cogs)}</b><span>עלות הסבונים שנמכרו</span></div><div class="st c1"><b class="${cls(st.rev-st.cogs)}">${m(st.rev-st.cogs)}</b><span>רווח גולמי</span></div></div>
+<div class="card tw">${S.sales.length?`<table><tr><th>תאריך</th><th>מוצר</th><th>כמות</th><th>מחיר</th><th>סה״כ</th><th>רווח</th></tr>`+[...S.sales].sort((a,b)=>b.date>a.date?1:-1).map(s=>{const p=S.projects.find(x=>x.id==s.pid),q=p&&p.pieces.find(x=>x.id==s.qid),pf=q?n(s.qty)*(n(s.price)-pieceCost(p,q)):0;return `<tr class="k" onclick="saleForm('${s.id}')"><td>${s.date}</td><td>${q?e(p.name+' – '+q.name):'(נמחק)'}</td><td>${n(s.qty)}</td><td>${m(s.price)}</td><td>${m(n(s.qty)*n(s.price))}</td><td class="${cls(pf)}">${m(pf)}</td></tr>`}).join('')+`</table>`:`<div class="empty">עוד לא נרשמו מכירות. לחצי על "מכירה חדשה" אחרי כל מכירה.</div>`}</div>`}
+
+/* cash */
+function exForm(id){form(id?'עריכת תנועה':'תנועה חדשה',[{k:'type',l:'סוג',t:'select',o:[['out','הוצאה (שיווק, משלוחים, חשמל...)'],['in','הכנסה אחרת']]},{k:'desc',l:'תיאור'},{k:'amount',l:'סכום (₪)',t:'number'},{k:'date',l:'תאריך',t:'date'}],id?S.expenses.find(x=>x.id==id):{date:today(),type:'out'},o=>upd(S.expenses,o,id),id&&(()=>rm(S.expenses,id)))}
+function vCash(){const st=stats(),mo={};const add=(d,k,v)=>{const y=(d||'').slice(0,7)||'—';(mo[y]=mo[y]||{i:0,o:0})[k]+=v};
+S.sales.forEach(s=>add(s.date,'i',n(s.qty)*n(s.price)));S.materials.forEach(x=>add(x.date,'o',n(x.price)));S.expenses.forEach(x=>add(x.date,x.type=='in'?'i':'o',n(x.amount)));
+return `<div class="bar"><h2>תזרים מזומנים</h2><button class="b" onclick="exForm()">+ הוצאה / הכנסה</button></div>
+<div class="grid"><div class="st c2"><b>${m(st.rev+st.inc)}</b><span>נכנס</span></div><div class="st c1"><b>${m(st.buy+st.ex)}</b><span>יצא (רכישות והוצאות)</span></div><div class="st c5"><b class="${cls(st.cash)}">${m(st.cash)}</b><span>יתרה בקופה</span></div></div>
+<div class="card tw"><table><tr><th>חודש</th><th>נכנס</th><th>יצא</th><th>נטו</th></tr>${Object.keys(mo).sort().reverse().map(k=>`<tr><td>${k}</td><td>${m(mo[k].i)}</td><td>${m(mo[k].o)}</td><td class="${cls(mo[k].i-mo[k].o)}">${m(mo[k].i-mo[k].o)}</td></tr>`).join('')||'<tr><td class="empty" colspan="4">התזרים יתמלא מרכישות, מכירות והוצאות.</td></tr>'}</table></div>
+<h2>הוצאות והכנסות נוספות</h2><div class="card tw">${S.expenses.length?`<table><tr><th>תאריך</th><th>תיאור</th><th>סכום</th></tr>`+[...S.expenses].sort((a,b)=>b.date>a.date?1:-1).map(x=>`<tr class="k" onclick="exForm('${x.id}')"><td>${x.date}</td><td>${e(x.desc)}</td><td class="${x.type=='in'?'pos':'neg'}">${x.type=='in'?'+':'−'}${m(x.amount)}</td></tr>`).join('')+`</table>`:`<div class="empty">רשמי כאן הוצאות שאינן חומרים: פרסום, משלוחים, דוכנים ועוד.</div>`}</div>`}
+
+function vHome(){const st=stats(),low=S.materials.filter(x=>n(x.qty)-used(x.id)<=n(x.qty)*.15);
+return `<h2>שלום 🌸</h2><div class="grid"><div class="st c2"><b>${m(st.rev)}</b><span>הכנסות ממכירות</span></div><div class="st c3"><b class="${cls(st.profit)}">${m(st.profit)}</b><span>רווח נקי עד כה</span></div><div class="st c5"><b class="${cls(st.cash)}">${m(st.cash)}</b><span>יתרה בקופה</span></div><div class="st c1"><b>${S.projects.length}</b><span>סבונים</span></div><div class="st c4"><b>${S.materials.length}</b><span>מוצרים במלאי</span></div></div>
+<div class="card"><b>מלאי שאוזל</b>${low.length?'<ul>'+low.map(x=>`<li>${e(x.name)} – נשאר ${Math.round((n(x.qty)-used(x.id))*100)/100} ${x.unit}</li>`).join('')+'</ul>':'<p class="hint">הכול במלאי מספיק.</p>'}</div>
+<div class="card"><b>איך מתחילים?</b><ol class="hint"><li>בלשונית "מוצרים" – הכניסי חומרים ואריזות עם כמות ומחיר.</li><li>ב"סבונים" – הוסיפי סבון, הזיני חומרים וכמויות, וקבעי חתיכות.</li><li>ב"מכירות" ו"תזרים" – עקבי אחרי הרווח.</li></ol></div>`}
+
+const TABS=[['home','סקירה'],['mat','מוצרים'],['proj','סבונים'],['sales','מכירות'],['cash','תזרים']],V={home:vHome,mat:vMat,proj:vProj,sales:vSales,cash:vCash};
+function render(){$('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';save();render()">${t[1]}</button>`).join('');$('app').innerHTML=V[tab]()}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='flora-backup.json';a.click()}
+function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign({materials:[],projects:[],sales:[],expenses:[]},JSON.parse(r.result));save();render()}catch(x){alert('הקובץ לא תקין')}};r.readAsText(f)}
+render();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
