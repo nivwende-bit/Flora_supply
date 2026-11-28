@@ -59,18 +59,27 @@ input[type=checkbox]{width:auto;display:inline-block;margin:0 8px}
 .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .hint{color:var(--mute);font-size:.85rem}
 footer{max-width:980px;margin:auto;padding:0 20px 40px;display:flex;gap:8px;flex-wrap:wrap}
+[hidden]{display:none!important}
+#login{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.lbox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;width:min(380px,100%);text-align:center}
+.lbox img{border-radius:50%}.lbox .b{width:100%;margin-top:8px}.lbox input{margin:8px 0}
 </style>
 </head>
 <body>
 <header><h1 class="logo"><img src="logo.png" alt="" width="56" height="56">פלורה<small>סבונים טבעיים · ניהול ותמחור</small></h1></header>
 <nav id="nav"></nav>
 <main id="app"></main>
-<footer><button class="b ghost sm" onclick="exp()">גיבוי נתונים</button><label class="b ghost sm" style="margin:0;color:var(--ink)">שחזור מגיבוי<input type="file" accept=".json" onchange="imp(this)" hidden></label><span class="hint">הנתונים נשמרים בדפדפן הזה. מומלץ לגבות מדי פעם.</span></footer>
+<footer><button class="b ghost sm" onclick="exp()">גיבוי נתונים</button><label class="b ghost sm" style="margin:0;color:var(--ink)">שחזור מגיבוי<input type="file" accept=".json" onchange="imp(this)" hidden></label><button class="b ghost sm" id="out" hidden>התנתקות</button><span id="sync" class="hint"></span><span class="hint">גיבוי מדי פעם מומלץ.</span></footer>
+<div id="login" hidden><div class="lbox"><img src="logo.png" alt="" width="84" height="84"><h3>כניסה לפלורה</h3><p class="hint">הכניסה למשתמשים מורשים בלבד.</p><button class="b" id="lgo" type="button">התחברות עם Google</button><p id="lmsg" class="hint"></p></div></div>
 <dialog id="dlg"></dialog>
 <script>
 const K='flora-v1';let S={materials:[],projects:[],sales:[],expenses:[]},tab='home',cur=null;
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r));tab=localStorage.getItem(K+'t')||'home'}catch(x){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'t',tab)}catch(x){}};
+let ref=null,lastJ='',tmr=null;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'t',tab)}catch(x){}push()};
+const setSync=t=>{const el=$('sync');if(el)el.textContent=t};
+const empty=o=>!((o.materials||[]).length||(o.projects||[]).length||(o.sales||[]).length||(o.expenses||[]).length);
+function push(){if(!ref)return;const j=JSON.stringify(S);if(j===lastJ)return;clearTimeout(tmr);tmr=setTimeout(()=>{lastJ=j;setSync('☁️ שומר…');ref.set({json:j,t:Date.now()}).then(()=>setSync('☁️ מסונכרן')).catch(()=>setSync('⚠️ הסנכרון נכשל, הנתונים נשמרו במכשיר'))},500)}
 const $=i=>document.getElementById(i),uid=()=>Math.random().toString(36).slice(2,9),n=v=>parseFloat(v)||0;
 const m=v=>'₪'+(Math.round(v*100)/100).toLocaleString('he-IL');
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -152,7 +161,38 @@ function render(){$('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on
 function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='flora-backup.json';a.click()}
 function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign({materials:[],projects:[],sales:[],expenses:[]},JSON.parse(r.result));save();render()}catch(x){alert('הקובץ לא תקין')}};r.readAsText(f)}
 render();
+
+function attach(r){try{if(window._unsub)window._unsub()}catch(x){}ref=r;lastJ='';let first=true;setSync('☁️ מתחבר…');
+setTimeout(()=>{if(($('sync')||{}).textContent==='☁️ מתחבר…')setSync('⚠️ אין חיבור לענן, עובד במכשיר בלבד')},10000);
+window._unsub=r.onSnapshot(snap=>{const md=snap.metadata||{};if(md.hasPendingWrites||(md.fromCache&&!snap.exists))return;const d=snap.exists?snap.data():null;
+if(d&&d.json){let o;try{o=JSON.parse(d.json)}catch(x){return}
+if(empty(o)&&!empty(S)){lastJ='';push()}
+else{if(d.json!==JSON.stringify(S)){try{if(!empty(S))localStorage.setItem(K+'bak',JSON.stringify(S))}catch(x){}
+S=Object.assign({materials:[],projects:[],sales:[],expenses:[]},o);try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}
+if(cur&&!S.projects.find(x=>x.id==cur))cur=null;render()}
+lastJ=d.json;setSync('☁️ מסונכרן')}}
+else if(first){if(empty(S))setSync('☁️ מסונכרן');else{lastJ='';push()}}
+first=false},e=>setSync(e&&e.code==='permission-denied'?'⛔ החשבון הזה אינו מורשה לאפליקציה':'⚠️ אין חיבור לענן, עובד במכשיר בלבד'))}
+(async()=>{try{for(let i=0;i<30&&!window.claude;i++)await new Promise(r=>setTimeout(r,100));if(!window.claude)return;const db=await claude.use('db');if(db)attach(db.doc('flora/main'))}catch(x){}})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+<script src="firebase-config.js"></script>
+<script type="module">
+const c=window.FLORA_FB;
+if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){try{
+const B='https://www.gstatic.com/firebasejs/10.14.1/';
+const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+const app=initializeApp(c),auth=A.getAuth(app);auth.languageCode='he';
+const fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+const M={'auth/invalid-credential':'מייל או סיסמה שגויים','auth/email-already-in-use':'המייל כבר רשום, נסי להתחבר','auth/weak-password':'הסיסמה חלשה (לפחות 6 תווים)','auth/invalid-email':'כתובת המייל לא תקינה','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'הדפדפן חסם את חלון ההתחברות. אפשרי חלונות קופצים או פתחי את האפליקציה בדפדפן','auth/unauthorized-domain':'הדומיין לא מורשה ב-Firebase (ראי הוראות)','auth/network-request-failed':'אין חיבור לאינטרנט'};
+const err=x=>{$('lmsg').textContent=x.code in M?M[x.code]:'ההתחברות נכשלה: '+(x.code||x.message)};
+$('lgo').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(err);
+$('out').onclick=async()=>{await A.signOut(auth);S={materials:[],projects:[],sales:[],expenses:[]};try{localStorage.removeItem(K)}catch(x){}cur=null;render()};
+A.onAuthStateChanged(auth,u=>{
+if(u){$('login').hidden=true;$('out').hidden=false;const dr=F.doc(fs,'shared','main');
+attach({set:d=>F.setDoc(dr,d),onSnapshot:(n,e)=>F.onSnapshot(dr,s=>n({exists:s.exists(),data:()=>s.data(),metadata:s.metadata}),e)})}
+else{try{if(window._unsub)window._unsub()}catch(x){}ref=null;setSync('');$('login').hidden=false;$('out').hidden=true}});
+}catch(x){console.error(x)}}
 </script>
 </body>
 </html>
