@@ -63,6 +63,11 @@ footer{max-width:980px;margin:auto;padding:0 20px 40px;display:flex;gap:8px;flex
 #login{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
 .lbox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;width:min(380px,100%);text-align:center}
 .lbox img{border-radius:50%}.lbox .b{width:100%;margin-top:8px}.lbox input{margin:8px 0}
+dialog{max-height:90vh;overflow:auto}
+.ln{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;padding:10px;background:var(--bg);border-radius:12px}
+.ln input,.ln select{margin:0}.ln .ln-n{grid-column:1/-1}.ln .ln-p{grid-column:1/-1}
+.lines{margin:12px 0}.fl{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;margin:4px 0}.fl label{margin:0}
+a.b{text-decoration:none;display:inline-block}
 </style>
 </head>
 <body>
@@ -97,16 +102,25 @@ function stats(){let rev=0,cogs=0;S.sales.forEach(s=>{rev+=n(s.qty)*n(s.price);c
 const buy=S.materials.reduce((a,x)=>a+n(x.price),0),ex=S.expenses.filter(x=>x.type=='out').reduce((a,x)=>a+n(x.amount),0),inc=S.expenses.filter(x=>x.type=='in').reduce((a,x)=>a+n(x.amount),0);
 return{rev,cogs,buy,ex,inc,profit:rev-cogs-ex+inc,cash:rev+inc-buy-ex}}
 function form(t,f,v,ok,del){const d=$('dlg');v=v||{};
-d.innerHTML=`<form id="fm"><h3>${t}</h3>`+f.map(x=>`<label>${x.l}${x.t=='select'?`<select name="${x.k}">${x.o.map(o=>`<option value="${e(o[0])}" ${o[0]==v[x.k]?'selected':''}>${e(o[1])}</option>`).join('')}</select>`:x.t=='check'?`<input type="checkbox" name="${x.k}" ${v[x.k]?'checked':''}>`:`<input name="${x.k}" type="${x.t||'text'}" step="any" value="${e(v[x.k]??x.d??'')}" ${x.o===0?'':'required'}>`}</label>`).join('')+`<div class="row"><button class="b">שמירה</button><button type="button" class="b ghost" onclick="dlg.close()">ביטול</button>${del?'<button type="button" class="b danger" id="dl">מחיקה</button>':''}</div></form>`;
+d.innerHTML=`<form id="fm"><h3>${t}</h3>`+f.map(x=>x.t=='lines'?`<div class="lines"><b>${x.l}</b><div id="lns">${(v[x.k]||[{}]).map(lineRow).join('')}</div><button type="button" class="b ghost sm" onclick="lns.insertAdjacentHTML('beforeend',lineRow())">+ הוספת מוצר</button></div>`
+:x.t=='files'?`<div class="lines"><b>${x.l}</b>${(v[x.k]||[]).map(y=>`<div class="fl"><span>📎 ${e(y.name)}</span><label><input type="checkbox" class="rmf" value="${y.id}"> הסרה</label></div>`).join('')}<input type="file" id="fi_${x.k}" multiple accept="image/*,application/pdf"><p class="hint">תמונה או PDF, עד 5MB לקובץ</p></div>`
+:`<label>${x.l}${x.t=='select'?`<select name="${x.k}">${x.o.map(o=>`<option value="${e(o[0])}" ${o[0]==v[x.k]?'selected':''}>${e(o[1])}</option>`).join('')}</select>`:x.t=='check'?`<input type="checkbox" name="${x.k}" ${v[x.k]?'checked':''}>`:`<input name="${x.k}" type="${x.t||'text'}" step="any" value="${e(v[x.k]??x.d??'')}" ${x.o===0?'':'required'}>`}</label>`).join('')+`<div class="row"><button class="b">שמירה</button><button type="button" class="b ghost" onclick="dlg.close()">ביטול</button>${del?'<button type="button" class="b danger" id="dl">מחיקה</button>':''}</div></form>`;
 d.showModal();const fm=$('fm');
-fm.onsubmit=ev=>{ev.preventDefault();const o={};f.forEach(x=>{const el=fm.elements[x.k];o[x.k]=x.t=='check'?el.checked:x.t=='number'?n(el.value):el.value});d.close();ok(o);save();render()};
+fm.onsubmit=async ev=>{ev.preventDefault();const o={},btn=fm.querySelector('.row .b');btn.disabled=true;
+try{for(const x of f){const el=fm.elements[x.k];
+if(x.t=='lines')o[x.k]=[...fm.querySelectorAll('.ln')].map(r=>({mid:r.dataset.mid||'',name:r.querySelector('.ln-n').value.trim(),cat:r.querySelector('.ln-c').value,unit:r.querySelector('.ln-u').value,qty:n(r.querySelector('.ln-q').value),price:n(r.querySelector('.ln-p').value)}));
+else if(x.t=='files'){const gone=[...fm.querySelectorAll('.rmf:checked')].map(c=>c.value),old=v[x.k]||[];
+const add=[];for(const fl of fm.querySelector('#fi_'+x.k).files)add.push(await upFile(fl));
+old.filter(y=>gone.includes(y.id)).forEach(y=>window.FB&&FB.del(y.id,y.n).catch(()=>{}));o[x.k]=old.filter(y=>!gone.includes(y.id)).concat(add)}
+else o[x.k]=x.t=='check'?el.checked:x.t=='number'?n(el.value):el.value}
+d.close();ok(o);save();render()}catch(err){alert(err.message||'שגיאה');btn.disabled=false}};
 if(del)$('dl').onclick=()=>{if(confirm('למחוק?')){d.close();del();save();render()}}}
 const upd=(arr,o,id)=>{const i=arr.findIndex(x=>x.id==id);i<0?arr.push(Object.assign({id:uid()},o)):Object.assign(arr[i],o)};
 const rm=(arr,id)=>{const i=arr.findIndex(x=>x.id==id);if(i>=0)arr.splice(i,1)};
 
 /* materials */
 function matForm(id){const v=id?mat(id):{date:today(),unit:'גרם',cat:CAT[0]};
-form(id?'עריכת מוצר':'מוצר חדש',[{k:'name',l:'שם המוצר (למשל שמן זית, קופסה)'},{k:'cat',l:'קטגוריה',t:'select',o:opt(CAT)},{k:'qty',l:'כמות שנרכשה',t:'number'},{k:'unit',l:'יחידת מידה',t:'select',o:opt(UN)},{k:'price',l:'מחיר לכל הכמות (₪)',t:'number'},{k:'date',l:'תאריך רכישה',t:'date'}],v,o=>upd(S.materials,o,id),id&&(()=>rm(S.materials,id)))}
+form(id?'עריכת מוצר':'מוצר חדש',[{k:'name',l:'שם המוצר (למשל שמן זית, קופסה)'},{k:'cat',l:'קטגוריה',t:'select',o:opt(CAT)},{k:'qty',l:'כמות שנרכשה',t:'number'},{k:'unit',l:'יחידת מידה',t:'select',o:opt(UN)},{k:'price',l:'מחיר לכל הכמות (₪)',t:'number'},{k:'date',l:'תאריך רכישה',t:'date'},{k:'files',l:'קבלה / חשבונית',t:'files'}],v,o=>upd(S.materials,o,id),id&&(()=>{dropFiles(v);rm(S.materials,id)}))}
 function vMat(){const tot=S.materials.reduce((a,x)=>a+n(x.price),0);
 return `<div class="bar"><h2>מוצרים וחומרים</h2><button class="b" onclick="matForm()">+ מוצר חדש</button></div>
 <div class="card tw">${S.materials.length?`<table><tr><th>שם</th><th>קטגוריה</th><th>נרכש</th><th>מחיר</th><th>עלות ליחידה</th><th>נשאר במלאי</th></tr>`+S.materials.map(x=>{const r=n(x.qty)-used(x.id);return `<tr class="k" onclick="matForm('${x.id}')"><td>${e(x.name)}</td><td><span class="pill">${e(x.cat)}</span></td><td>${n(x.qty)} ${x.unit}</td><td>${m(x.price)}</td><td>${m(ucost(x))} ל${x.unit}</td><td class="${r<=n(x.qty)*.15?'neg':''}">${Math.round(r*100)/100} ${x.unit}</td></tr>`}).join('')+`</table>`:`<div class="empty">עוד אין מוצרים. הוסיפי שמנים, תבניות, אריזות ותוויות עם הכמות והמחיר ששילמת.</div>`}</div>
@@ -136,14 +150,14 @@ function saleForm(id){const ps=[];S.projects.forEach(p=>(p.pieces||[]).forEach(q
 if(!ps.length)return alert('קודם יש להוסיף חתיכות בסבון');
 const s=id?S.sales.find(x=>x.id==id):{date:today(),qty:1},v=Object.assign({},s,{k:s.pid?s.pid+'|'+s.qid:ps[0][0]});
 if(!id){const q=ps[0][0].split('|');const P=S.projects.find(x=>x.id==q[0]);v.price=n(P.pieces.find(x=>x.id==q[1]).price)}
-form(id?'עריכת מכירה':'מכירה חדשה',[{k:'k',l:'מוצר שנמכר',t:'select',o:ps},{k:'qty',l:'כמות',t:'number'},{k:'price',l:'מחיר ליחידה (₪)',t:'number'},{k:'date',l:'תאריך',t:'date'}],v,o=>{const q=o.k.split('|');delete o.k;o.pid=q[0];o.qid=q[1];upd(S.sales,o,id)},id&&(()=>rm(S.sales,id)))}
+form(id?'עריכת מכירה':'מכירה חדשה',[{k:'k',l:'מוצר שנמכר',t:'select',o:ps},{k:'qty',l:'כמות',t:'number'},{k:'price',l:'מחיר ליחידה (₪)',t:'number'},{k:'date',l:'תאריך',t:'date'},{k:'files',l:'חשבונית מכירה (אם יש)',t:'files'}],v,o=>{const q=o.k.split('|');delete o.k;o.pid=q[0];o.qid=q[1];upd(S.sales,o,id)},id&&(()=>{dropFiles(s);rm(S.sales,id)}))}
 function vSales(){const st=stats();
 return `<div class="bar"><h2>מכירות</h2><button class="b" onclick="saleForm()">+ מכירה חדשה</button></div>
 <div class="grid"><div class="st c2"><b>${m(st.rev)}</b><span>סה״כ הכנסות ממכירות</span></div><div class="st c4"><b>${m(st.cogs)}</b><span>עלות הסבונים שנמכרו</span></div><div class="st c1"><b class="${cls(st.rev-st.cogs)}">${m(st.rev-st.cogs)}</b><span>רווח גולמי</span></div></div>
 <div class="card tw">${S.sales.length?`<table><tr><th>תאריך</th><th>מוצר</th><th>כמות</th><th>מחיר</th><th>סה״כ</th><th>רווח</th></tr>`+[...S.sales].sort((a,b)=>b.date>a.date?1:-1).map(s=>{const p=S.projects.find(x=>x.id==s.pid),q=p&&p.pieces.find(x=>x.id==s.qid),pf=q?n(s.qty)*(n(s.price)-pieceCost(p,q)):0;return `<tr class="k" onclick="saleForm('${s.id}')"><td>${s.date}</td><td>${q?e(p.name+' – '+q.name):'(נמחק)'}</td><td>${n(s.qty)}</td><td>${m(s.price)}</td><td>${m(n(s.qty)*n(s.price))}</td><td class="${cls(pf)}">${m(pf)}</td></tr>`}).join('')+`</table>`:`<div class="empty">עוד לא נרשמו מכירות. לחצי על "מכירה חדשה" אחרי כל מכירה.</div>`}</div>`}
 
 /* cash */
-function exForm(id){form(id?'עריכת תנועה':'תנועה חדשה',[{k:'type',l:'סוג',t:'select',o:[['out','הוצאה (שיווק, משלוחים, חשמל...)'],['in','הכנסה אחרת']]},{k:'desc',l:'תיאור'},{k:'amount',l:'סכום (₪)',t:'number'},{k:'date',l:'תאריך',t:'date'}],id?S.expenses.find(x=>x.id==id):{date:today(),type:'out'},o=>upd(S.expenses,o,id),id&&(()=>rm(S.expenses,id)))}
+function exForm(id){form(id?'עריכת תנועה':'תנועה חדשה',[{k:'type',l:'סוג',t:'select',o:[['out','הוצאה (שיווק, משלוחים, חשמל...)'],['in','הכנסה אחרת']]},{k:'desc',l:'תיאור'},{k:'amount',l:'סכום (₪)',t:'number'},{k:'date',l:'תאריך',t:'date'},{k:'files',l:'קבלה / חשבונית',t:'files'}],id?S.expenses.find(x=>x.id==id):{date:today(),type:'out'},o=>upd(S.expenses,o,id),id&&(()=>{dropFiles(S.expenses.find(x=>x.id==id));rm(S.expenses,id)}))}
 function vCash(){const st=stats(),mo={};const add=(d,k,v)=>{const y=(d||'').slice(0,7)||'—';(mo[y]=mo[y]||{i:0,o:0})[k]+=v};
 S.sales.forEach(s=>add(s.date,'i',n(s.qty)*n(s.price)));S.materials.forEach(x=>add(x.date,'o',n(x.price)));S.expenses.forEach(x=>add(x.date,x.type=='in'?'i':'o',n(x.amount)));
 return `<div class="bar"><h2>תזרים מזומנים</h2><button class="b" onclick="exForm()">+ הוצאה / הכנסה</button></div>
@@ -156,7 +170,44 @@ return `<h2>שלום 🌸</h2><div class="grid"><div class="st c2"><b>${m(st.rev
 <div class="card"><b>מלאי שאוזל</b>${low.length?'<ul>'+low.map(x=>`<li>${e(x.name)} – נשאר ${Math.round((n(x.qty)-used(x.id))*100)/100} ${x.unit}</li>`).join('')+'</ul>':'<p class="hint">הכול במלאי מספיק.</p>'}</div>
 <div class="card"><b>איך מתחילים?</b><ol class="hint"><li>בלשונית "מוצרים" – הכניסי חומרים ואריזות עם כמות ומחיר.</li><li>ב"סבונים" – הוסיפי סבון, הזיני חומרים וכמויות, וקבעי חתיכות.</li><li>ב"מכירות" ו"תזרים" – עקבי אחרי הרווח.</li></ol></div>`}
 
-const TABS=[['home','סקירה'],['mat','מוצרים'],['proj','סבונים'],['sales','מכירות'],['cash','תזרים']],V={home:vHome,mat:vMat,proj:vProj,sales:vSales,cash:vCash};
+
+/* orders + documents */
+const ord=()=>S.orders||(S.orders=[]);
+const lineRow=l=>{l=l||{};return `<div class="ln" data-mid="${l.mid||''}"><input class="ln-n" placeholder="שם המוצר" value="${e(l.name||'')}" required><select class="ln-c">${CAT.map(c=>`<option ${c==l.cat?'selected':''}>${c}</option>`).join('')}</select><select class="ln-u">${UN.map(c=>`<option ${c==l.unit?'selected':''}>${c}</option>`).join('')}</select><input class="ln-q" type="number" step="any" placeholder="כמות" value="${l.qty??''}" required><input class="ln-p" type="number" step="any" placeholder="מחיר לכל הכמות ₪" value="${l.price??''}" required><button type="button" class="b ghost sm" style="grid-column:1/-1" onclick="this.parentNode.remove()">הסרת שורה</button></div>`};
+const readURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+async function shrink(f){const u=await readURL(f),im=new Image();await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=u});const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
+async function upFile(f){if(!window.FB)throw new Error('העלאת קבצים זמינה רק אחרי התחברות לחשבון');
+let u;if(f.type.startsWith('image/'))u=await shrink(f);else if(f.type=='application/pdf'){if(f.size>5e6)throw new Error('קובץ ה-PDF גדול מדי (עד 5MB)');u=await readURL(f)}else throw new Error('אפשר להעלות רק תמונה או PDF');
+const id=uid()+uid(),cnt=await FB.put(id,u.split(',')[1]);return{id,name:f.name,type:u.slice(5,u.indexOf(';')),n:cnt}}
+const allFiles=()=>[].concat(...[ord(),S.sales,S.expenses,S.materials].map(a=>[].concat(...a.map(r=>r.files||[]))));
+const dropFiles=r=>((r&&r.files)||[]).forEach(y=>window.FB&&FB.del(y.id,y.n).catch(()=>{}));
+async function viewFile(id){const fl=allFiles().find(x=>x.id==id),d=$('dlg');if(!fl)return;d.innerHTML=`<h3>${e(fl.name)}</h3><p class="hint">טוען…</p>`;d.showModal();
+try{const b=atob(await FB.get(id,fl.n)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);const u=URL.createObjectURL(new Blob([a],{type:fl.type}));
+d.innerHTML=`<h3>${e(fl.name)}</h3>${fl.type.startsWith('image')?`<img src="${u}" alt="" style="width:100%;border-radius:12px">`:''}<div class="row"><a class="b" href="${u}" target="_blank" rel="noopener">פתיחה</a><a class="b ghost" href="${u}" download="${e(fl.name)}">הורדה</a><button class="b ghost" type="button" onclick="dlg.close()">סגירה</button></div>`}
+catch(x){d.innerHTML=`<h3>לא ניתן לטעון את הקובץ</h3><p class="hint">בדקי חיבור לאינטרנט והתחברות.</p><button class="b ghost" onclick="dlg.close()">סגירה</button>`}}
+function orderForm(id){const o0=id&&ord().find(x=>x.id==id),v=o0?Object.assign({},o0,{lines:S.materials.filter(x=>x.oid==id).map(x=>({mid:x.id,name:x.name,cat:x.cat,unit:x.unit,qty:x.qty,price:x.price}))}):{date:today(),lines:[{}]};
+form(id?'עריכת הזמנה':'הזמנה חדשה',[{k:'date',l:'תאריך',t:'date'},{k:'supplier',l:'ספק / חנות',o:0},{k:'inv',l:'מספר חשבונית / קבלה',o:0},{k:'lines',l:'המוצרים שהוזמנו',t:'lines'},{k:'files',l:'קבלה / חשבונית',t:'files'}],v,o=>{
+const oid=id||uid(),keep=new Set();
+o.lines.forEach(l=>{const mid=l.mid||uid();keep.add(mid);const r={name:l.name,cat:l.cat,qty:l.qty,unit:l.unit,price:l.price,date:o.date,oid},x=mat(mid);x?Object.assign(x,r):S.materials.push(Object.assign({id:mid},r))});
+S.materials=S.materials.filter(x=>x.oid!=oid||keep.has(x.id));
+upd(ord(),{id:oid,date:o.date,supplier:o.supplier,inv:o.inv,files:o.files},oid)},id&&(()=>{dropFiles(o0);S.materials=S.materials.filter(x=>x.oid!=id);rm(ord(),id)}))}
+function docRows(y){const r=[],pn=s=>{const p=S.projects.find(x=>x.id==s.pid),q=p&&(p.pieces||[]).find(x=>x.id==s.qid);return q?p.name+' – '+q.name+' ×'+n(s.qty):'מכירה'};
+ord().forEach(o=>r.push({d:o.date,t:'הזמנת רכש',x:[o.supplier,o.inv&&'חשבונית '+o.inv].filter(Boolean).join(' · ')||'הזמנה',a:-S.materials.filter(x=>x.oid==o.id).reduce((a,x)=>a+n(x.price),0),f:o.files||[],c:`orderForm('${o.id}')`}));
+S.materials.filter(x=>!x.oid).forEach(x=>r.push({d:x.date,t:'רכישה',x:x.name,a:-n(x.price),f:x.files||[],c:`matForm('${x.id}')`}));
+S.expenses.forEach(x=>r.push({d:x.date,t:x.type=='in'?'הכנסה אחרת':'הוצאה',x:x.desc,a:x.type=='in'?n(x.amount):-n(x.amount),f:x.files||[],c:`exForm('${x.id}')`}));
+S.sales.forEach(x=>r.push({d:x.date,t:'מכירה',x:pn(x),a:n(x.qty)*n(x.price),f:x.files||[],c:`saleForm('${x.id}')`}));
+return r.filter(z=>(z.d||'').startsWith(y)).sort((a,b)=>b.d>a.d?1:-1)}
+let docY=String(new Date().getFullYear());
+function vDocs(){const ys=[...new Set(docRows('').map(z=>(z.d||'').slice(0,4)).filter(Boolean).concat([String(new Date().getFullYear())]))].sort().reverse();if(!ys.includes(docY))docY=ys[0];
+const rows=docRows(docY),inc=rows.filter(z=>z.a>0).reduce((a,z)=>a+z.a,0),ex=-rows.filter(z=>z.a<0).reduce((a,z)=>a+z.a,0),miss=rows.filter(z=>z.a<0&&!z.f.length).length;
+return `<div class="bar"><h2>הזמנות ומסמכים</h2><button class="b" onclick="orderForm()">+ הזמנה חדשה</button></div>
+<div class="bar"><span>שנה <select style="width:auto;display:inline-block" onchange="docY=this.value;render()">${ys.map(y=>`<option ${y==docY?'selected':''}>${y}</option>`).join('')}</select></span><button class="b ghost sm" onclick="csv()">ייצוא ל-Excel (CSV)</button></div>
+<div class="grid"><div class="st c2"><b>${m(inc)}</b><span>הכנסות ${docY}</span></div><div class="st c1"><b>${m(ex)}</b><span>הוצאות ${docY}</span></div><div class="st c3"><b class="${cls(inc-ex)}">${m(inc-ex)}</b><span>הפרש לפני מס</span></div><div class="st c4"><b>${miss}</b><span>הוצאות בלי מסמך</span></div></div>
+<div class="card tw">${rows.length?`<table><tr><th>תאריך</th><th>סוג</th><th>תיאור</th><th>סכום</th><th>מסמכים</th></tr>`+rows.map(z=>`<tr class="k" onclick="${z.c}"><td>${z.d}</td><td><span class="pill">${z.t}</span></td><td>${e(z.x)}</td><td class="${cls(z.a)}">${m(Math.abs(z.a))}</td><td>${z.f.length?z.f.map(y=>`<button class="b ghost sm" onclick="event.stopPropagation();viewFile('${y.id}')">📎 ${e(y.name.slice(0,14))}</button>`).join(' '):z.a<0?'<span class="neg">חסר</span>':''}</td></tr>`).join('')+`</table>`:`<div class="empty">עוד אין מסמכים לשנה הזו. צרי הזמנה חדשה וצרפי את הקבלה.</div>`}</div>
+<p class="hint">כאן נשמרים כל הקבלות והחשבוניות במקום אחד. בנוגע לחובת שמירת מסמכים ולדיווח למס, כדאי להתייעץ עם רואה חשבון.</p>`}
+function csv(){const q=x=>'"'+String(x).replace(/"/g,'""')+'"',t='\ufeff'+['תאריך,סוג,תיאור,סכום,מסמכים'].concat(docRows(docY).map(z=>[z.d,z.t,q(z.x),z.a,z.f.length].join(','))).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='flora-'+docY+'.csv';a.click()}
+
+const TABS=[['home','סקירה'],['mat','מוצרים'],['proj','סבונים'],['sales','מכירות'],['cash','תזרים'],['docs','הזמנות ומסמכים']],V={home:vHome,mat:vMat,proj:vProj,sales:vSales,cash:vCash,docs:vDocs};
 function render(){$('nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';save();render()">${t[1]}</button>`).join('');$('app').innerHTML=V[tab]()}
 function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='flora-backup.json';a.click()}
 function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign({materials:[],projects:[],sales:[],expenses:[]},JSON.parse(r.result));save();render()}catch(x){alert('הקובץ לא תקין')}};r.readAsText(f)}
@@ -184,6 +235,7 @@ const B='https://www.gstatic.com/firebasejs/10.14.1/';
 const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
 const app=initializeApp(c),auth=A.getAuth(app);auth.languageCode='he';
 const fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+const L=7e5;window.FB={put:async(id,b)=>{const k=Math.ceil(b.length/L);for(let i=0;i<k;i++)await F.setDoc(F.doc(fs,'files',id+'_'+i),{d:b.slice(i*L,(i+1)*L)});return k},get:async(id,k)=>{let r='';for(let i=0;i<k;i++){const x=await F.getDoc(F.doc(fs,'files',id+'_'+i));r+=x.data().d}return r},del:async(id,k)=>{for(let i=0;i<k;i++)await F.deleteDoc(F.doc(fs,'files',id+'_'+i))}};
 const M={'auth/invalid-credential':'מייל או סיסמה שגויים','auth/email-already-in-use':'המייל כבר רשום, נסי להתחבר','auth/weak-password':'הסיסמה חלשה (לפחות 6 תווים)','auth/invalid-email':'כתובת המייל לא תקינה','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'הדפדפן חסם את חלון ההתחברות. אפשרי חלונות קופצים או פתחי את האפליקציה בדפדפן','auth/unauthorized-domain':'הדומיין לא מורשה ב-Firebase (ראי הוראות)','auth/network-request-failed':'אין חיבור לאינטרנט'};
 const err=x=>{$('lmsg').textContent=x.code in M?M[x.code]:'ההתחברות נכשלה: '+(x.code||x.message)};
 $('lgo').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(err);
